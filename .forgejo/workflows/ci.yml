@@ -4,18 +4,15 @@ on:
     branches: [main]
   pull_request:
 
+# The database-backed specs run in GitHub Actions; this mirror job runs what needs no services.
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        ruby: ['3.3', '3.4']
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
       - run: bundle exec rake test
-      - run: bundle exec rspec
+      - run: bundle exec rspec spec/cookie_policy_spec.rb
       - run: bundle exec rubocop

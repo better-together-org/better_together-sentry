@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Loads Community Engine's schema into the test database, then runs this gem's own migrations on top.
+# Used by CI and by bin/dc-setup, so both build the database the same way.
+set -euo pipefail
+gem_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export BUNDLE_GEMFILE="$gem_root/Gemfile"
+export RAILS_ENV=test
+cd "$(bundle show better_together)/spec/dummy"
+bundle exec rails db:create db:schema:load
+bundle exec rails runner "ActiveRecord::MigrationContext.new(['$gem_root/db/migrate']).migrate"

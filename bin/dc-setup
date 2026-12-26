@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Creates the test database (once, or after moving the CE pin or adding a migration).
+set -euo pipefail
+exec "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/dc-run" script/prepare_database
