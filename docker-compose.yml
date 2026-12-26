@@ -1,0 +1,51 @@
+# Test stack for this gem: PostGIS, Redis and a Chromium-bearing test image. No ports are published.
+#   bin/dc-setup                          create the test database (once)
+#   bin/dc-run bundle exec rspec spec     run specs in the test image, in this network
+
+name: better_together-sentry
+
+volumes:
+  bundle-gems:
+  db-data:
+  redis-data:
+
+services:
+  # One-off commands and specs: `bin/dc-run ...`.
+  test:
+    profiles: ['tools']
+    image: better-together/sentry-gem:dev
+    build:
+      context: .
+      dockerfile: ./Dockerfile.dev
+    working_dir: /better_together-sentry
+    volumes:
+      - .:/better_together-sentry
+      - bundle-gems:/usr/local/bundle/
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      BUNDLE_GEMFILE: /better_together-sentry/Gemfile
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      REDIS_URL: redis://redis:6379/0
+      HOME: /tmp
+    # Run as the host user so files written to the bind mount (log, tmp, coverage) are not root-owned.
+    user: '${DC_UID:-1000}:${DC_GID:-1000}'
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: imresamu/postgis:17-recent
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7.2-alpine
+    volumes:
+      - redis-data:/data
